@@ -26,12 +26,15 @@ public class CoordinatesService {
     }
 
     public Coordinates create(Coordinates entity) {
+        if (coordinates.existsByXAndY(entity.getX(), entity.getY())) {
+            throw new ApiException(409, "Координаты с такой парой X и Y уже существуют");
+        }
         entity.setId(null);
         return coordinates.save(entity);
     }
 
     public void delete(int id) {
-        Coordinates entity = coordinates.findById(id).orElseThrow(() -> new ApiException(404, "Объект с id=" + id + " не найден"));
+        Coordinates entity = coordinates.findById(id).orElseThrow(() -> new ApiException(403, "Объект с id=" + id + " не найден"));
         long used = persons.countByCoordinatesId(id);
         if (used > 0) {
             throw new ApiException(403, "Нельзя удалить: объект связан с Person (" + used + " шт.)");

@@ -17,8 +17,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-
 @Service
 @Transactional
 public class PersonService {
@@ -41,8 +39,7 @@ public class PersonService {
     }
 
     public Person get(int id) {
-        return persons.findById(id)
-                .orElseThrow(() -> new ApiException(404, "Person с id=" + id + " не найден"));
+        return persons.findById(id).orElseThrow(() -> new ApiException(404, "Person с id=" + id + " не найден"));
     }
 
     public Person create(PersonRequest r) {
@@ -66,11 +63,17 @@ public class PersonService {
     }
 
     private void apply(Person p, PersonRequest r) {
-        Coordinates c = coordinates.findById(r.getCoordinatesId())
-                .orElseThrow(() -> new ApiException(400, "Координаты с id=" + r.getCoordinatesId() + " не существуют"));
-        Location l = locations.findById(r.getLocationId())
-                .orElseThrow(() -> new ApiException(400, "Локация с id=" + r.getLocationId() + " не существует"));
-        p.setName(r.getName().trim());
+        Coordinates c = coordinates.findById(r.getCoordinatesId()).orElseThrow(() -> new ApiException(400, "Координаты с id=" + r.getCoordinatesId() + " не существуют"));
+        Location l = locations.findById(r.getLocationId()).orElseThrow(() -> new ApiException(400, "Локация с id=" + r.getLocationId() + " не существует"));
+
+        String name = r.getName().trim();
+        Integer id = p.getId();
+        boolean nameTaken = id == null ? persons.existsByName(name) : persons.existsByNameAndIdNot(name, id);
+        if (nameTaken) {
+            throw new ApiException(409, "Человек с таким именем уже существует");
+        }
+
+        p.setName(name);
         p.setCoordinates(c);
         p.setLocation(l);
         p.setEyeColor(r.getEyeColor());
