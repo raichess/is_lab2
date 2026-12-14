@@ -6,3 +6,6 @@ frontend/node_modules/
 .DS_Store
 *.log
 frontend/dist/
+.mvn/
+mvnw
+mvnw.cmd
