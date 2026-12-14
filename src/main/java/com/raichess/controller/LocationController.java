@@ -3,7 +3,6 @@ package com.raichess.controller;
 import com.raichess.model.Location;
 import com.raichess.service.LocationService;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

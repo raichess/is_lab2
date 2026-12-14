@@ -21,11 +21,19 @@ async function request(method, path, { params, body } = {}) {
 
   let response
   try {
+    const headers = { Accept: 'application/json' }
+    let requestBody
+    if (body instanceof FormData) {
+      requestBody = body
+    } else if (body) {
+      headers['Content-Type'] = 'application/json'
+      requestBody = JSON.stringify(body)
+    }
     response = await fetch(url, {
       method,
       credentials: 'same-origin',
-      headers: body ? { 'Content-Type': 'application/json', Accept: 'application/json' } : { Accept: 'application/json' },
-      body: body ? JSON.stringify(body) : undefined,
+      headers,
+      body: requestBody,
     })
   } catch {
     throw new ApiError(0, 'Сервер недоступен :(')
@@ -39,9 +47,22 @@ async function request(method, path, { params, body } = {}) {
   } catch {
   }
   if (!response.ok) {
+    if (response.status === 403 && !data?.message && path !== '/login' && path !== '/register') {
+      window.location.replace('#/login')
+    }
     throw new ApiError(response.status, data?.message ?? `Ошибка сервера... (${response.status})`, data?.errors ?? [])
   }
   return data
+}
+
+export const authApi = {
+  login: (body) => request('POST', '/login', { body }),
+  register: (body) => request('POST', '/register', { body }),
+  logout: () => request('POST', '/logout'),
+}
+
+export const importHistoryApi = {
+  list: () => request('GET', '/import-history'),
 }
 
 export const personApi = {
@@ -50,6 +71,11 @@ export const personApi = {
   create: (body) => request('POST', '/persons', { body }),
   update: (id, body) => request('PUT', `/persons/${id}`, { body }),
   remove: (id) => request('DELETE', `/persons/${id}`),
+  importFile: (file) => {
+    const body = new FormData()
+    body.append('file', file)
+    return request('POST', '/persons/import', { body })
+  },
 }
 
 export const coordinatesApi = {

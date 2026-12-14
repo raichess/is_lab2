@@ -14,6 +14,8 @@ const filters = reactive({ name: '', eyeColor: '', hairColor: '', nationality: '
 const error = ref('')
 const notice = ref('')
 const editing = ref(null)
+const importInput = ref(null)
+const importing = ref(false)
 
 const ownIds = new Set()
 const holdOwn = (id) => ownIds.add(String(id))
@@ -57,6 +59,26 @@ async function load() {
     error.value = ''
   } catch (e) {
     error.value = e.message
+  }
+}
+
+async function importPersons(event) {
+  const input = event.target
+  const file = input.files?.[0]
+  if (!file || importing.value) return
+
+  importing.value = true
+  error.value = ''
+  notice.value = ''
+  try {
+    const count = await personApi.importFile(file)
+    showNotice(`Импорт завершён. Добавлено объектов — ${count}.`)
+    await load()
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    input.value = ''
+    importing.value = false
   }
 }
 
@@ -142,6 +164,12 @@ onUnmounted(() => {
 
 <template>
   <h1>Список пипл</h1>
+  <div class="actions import-actions">
+    <button type="button" :disabled="importing" @click="importInput.click()">
+      {{ importing ? 'Импорт…' : 'Импорт из файла' }}
+    </button>
+    <input ref="importInput" type="file" accept=".json,application/json" hidden @change="importPersons" />
+  </div>
   <p v-if="error" class="banner error">{{ error }}</p>
   <p v-if="notice" class="banner">
     {{ notice }}
@@ -212,3 +240,9 @@ onUnmounted(() => {
 
   <EditDialog v-if="editing" :person="editing" @close="editing = null" @saved="onSaved" />
 </template>
+
+<style scoped>
+.import-actions {
+  margin: 0 0 1rem;
+}
+</style>
