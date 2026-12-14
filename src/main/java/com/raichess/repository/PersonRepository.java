@@ -9,6 +9,10 @@ import java.util.List;
 
 public interface PersonRepository extends JpaRepository<Person, Integer>, JpaSpecificationExecutor<Person> {
 
+    boolean existsByName(String name);
+
+    boolean existsByNameAndIdNot(String name, Integer id);
+
     long countByCoordinatesId(Integer coordinatesId);
 
     long countByLocationId(Integer locationId);

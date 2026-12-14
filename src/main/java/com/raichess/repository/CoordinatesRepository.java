@@ -8,4 +8,6 @@ import java.util.List;
 public interface CoordinatesRepository extends JpaRepository<Coordinates, Integer> {
 
     List<Coordinates> findAllByOrderById();
+
+    boolean existsByXAndY(double x, double y);
 }
