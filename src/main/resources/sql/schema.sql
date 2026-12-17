@@ -1,3 +1,17 @@
+CREATE TABLE IF NOT EXISTS users (
+    id       SERIAL PRIMARY KEY CHECK (id > 0),
+    username VARCHAR(255) NOT NULL UNIQUE,
+    role     VARCHAR(10) NOT NULL DEFAULT 'USER' CHECK (role IN ('USER', 'ADMIN')),
+    password_hash VARCHAR(255) NOT NULL
+);;
+
+CREATE TABLE IF NOT EXISTS import_history (
+    id      SERIAL PRIMARY KEY CHECK (id > 0),
+    status  VARCHAR(10) NOT NULL CHECK (status IN ('SUCCESS', 'FAILED')),
+    user_id INT NOT NULL REFERENCES users (id) ON DELETE RESTRICT,
+    count   INT
+);;
+
 CREATE TABLE IF NOT EXISTS coordinates (
     id  SERIAL PRIMARY KEY CHECK (id > 0),
     x   DOUBLE PRECISION NOT NULL,

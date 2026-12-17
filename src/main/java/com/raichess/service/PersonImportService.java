@@ -11,6 +11,7 @@ import com.raichess.model.Coordinates;
 import com.raichess.model.Location;
 import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
@@ -36,7 +37,7 @@ public class PersonImportService {
         this.personService = personService;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public int importPersons(InputStream input) {
         List<PersonImportRequest> requests = read(input);
         validate(requests);

@@ -15,10 +15,10 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@Transactional
 public class PersonService {
 
     private final PersonRepository persons;
@@ -42,6 +42,7 @@ public class PersonService {
         return persons.findById(id).orElseThrow(() -> new ApiException(404, "Person с id=" + id + " не найден"));
     }
 
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public Person create(PersonRequest r) {
         Person p = new Person();
         apply(p, r);
@@ -50,6 +51,7 @@ public class PersonService {
         return p;
     }
 
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public Person update(int id, PersonRequest r) {
         Person p = get(id);
         apply(p, r);
@@ -57,6 +59,7 @@ public class PersonService {
         return p;
     }
 
+    @Transactional
     public void delete(int id) {
         persons.delete(get(id));
         events.publishEvent(new PersonChanged("deleted", id));

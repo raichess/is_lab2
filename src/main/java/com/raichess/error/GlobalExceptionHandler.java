@@ -3,6 +3,7 @@ package com.raichess.error;
 import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.transaction.TransactionSystemException;
 import org.springframework.validation.method.ParameterErrors;
 import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -21,6 +22,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<Map<String, Object>> api(ApiException e) {
         return ResponseEntity.status(e.getStatus()).body(Map.of("message", e.getMessage()));
+    }
+
+    @ExceptionHandler(TransactionSystemException.class)
+    public ResponseEntity<Map<String, String>> handleTransaction(
+            TransactionSystemException e) {
+        return ResponseEntity.status(409).body(
+                Map.of("message", "Конфликт транзакций")
+        );
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -74,4 +83,5 @@ public class GlobalExceptionHandler {
     private ResponseEntity<Map<String, Object>> bad(String message) {
         return ResponseEntity.badRequest().body(Map.of("message", message));
     }
+
 }

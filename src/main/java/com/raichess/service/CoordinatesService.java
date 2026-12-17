@@ -5,12 +5,12 @@ import com.raichess.model.Coordinates;
 import com.raichess.repository.CoordinatesRepository;
 import com.raichess.repository.PersonRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
-@Transactional
 public class CoordinatesService {
 
     private final CoordinatesRepository coordinates;
@@ -25,6 +25,7 @@ public class CoordinatesService {
         return coordinates.findAllByOrderById();
     }
 
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public Coordinates create(Coordinates entity) {
         if (coordinates.existsByXAndY(entity.getX(), entity.getY())) {
             throw new ApiException(409, "Координаты с такой парой X и Y уже существуют");
@@ -33,6 +34,7 @@ public class CoordinatesService {
         return coordinates.save(entity);
     }
 
+    @Transactional
     public void delete(int id) {
         Coordinates entity = coordinates.findById(id).orElseThrow(() -> new ApiException(403, "Объект с id=" + id + " не найден"));
         long used = persons.countByCoordinatesId(id);

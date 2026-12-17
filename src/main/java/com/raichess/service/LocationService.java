@@ -10,7 +10,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
-@Transactional
 public class LocationService {
 
     private final LocationRepository locations;
@@ -30,6 +29,7 @@ public class LocationService {
         return locations.save(entity);
     }
 
+    @Transactional
     public void delete(int id) {
         Location entity = locations.findById(id)
                 .orElseThrow(() -> new ApiException(404, "Объект с id=" + id + " не найден"));
